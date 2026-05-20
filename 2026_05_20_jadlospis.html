@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jadłospis</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+:root {
+  --cream: #FAF7F2;
+  --warm-white: #FFFEFB;
+  --sand: #E8E0D0;
+  --taupe: #C4B8A4;
+  --brown: #8B7355;
+  --dark: #2C2416;
+  --accent: #C17E3C;
+  --accent-light: #F0E0C8;
+  --green: #4A7C59;
+  --green-light: #D4E8DA;
+  --red: #B85C4A;
+  --red-light: #F0D8D4;
+  --blue: #4A6FA5;
+  --blue-light: #D4DFF0;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 2px 16px rgba(44,36,22,0.08);
+  --shadow-lg: 0 8px 40px rgba(44,36,22,0.14);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--dark);
+  min-height: 100vh;
+}
+
+/* ── LAYOUT ── */
+.app { max-width: 960px; margin: 0 auto; padding: 24px 20px 60px; }
+
+/* ── HEADER ── */
+.app-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 28px; padding-bottom: 20px;
+  border-bottom: 1px solid var(--sand);
+}
+.app-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 28px; color: var(--dark); letter-spacing: -0.5px;
+}
+.app-title span { color: var(--accent); font-style: italic; }
+.header-meta { font-size: 13px; color: var(--taupe); text-align: right; }
+.header-meta strong { color: var(--brown); display: block; font-size: 14px; }
+
+/* ── TABS ── */
+.tabs {
+  display: flex; gap: 6px; margin-bottom: 24px;
+  background: var(--warm-white); border: 1px solid var(--sand);
+  border-radius: 12px; padding: 5px;
+}
+.tab {
+  flex: 1; padding: 9px 12px; border: none; border-radius: 9px;
+  background: transparent; color: var(--taupe);
+  cursor: pointer; font-family: 'DM Sans', sans-serif;
+  font-size: 13px; font-weight: 500; transition: all 0.2s;
+}
+.tab:hover:not(.active) { background: var(--cream); color: var(--brown); }
+.tab.active { background: var(--accent); color: white; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--warm-white); border: 1px solid var(--sand);
+  border-radius: var(--radius); padding: 24px;
+  box-shadow: var(--shadow); margin-bottom: 16px;
+}
+.card-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 19px; margin-bottom: 16px; color: var(--dark);
+}
+.card-subtitle { font-size: 13px; color: var(--taupe); margin-bottom: 20px; }
+
+/* ── FORMS ── */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group label { font-size: 12px; font-weight: 600; color: var(--brown); text-transform: uppercase; letter-spacing: 0.5px; }
+.form-group input, .form-group select, .form-group textarea {
+  padding: 10px 14px; border: 1.5px solid var(--sand);
+  border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif;
+  font-size: 14px; background: var(--cream); color: var(--dark);
+  transition: border-color 0.2s;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  outline: none; border-color: var(--accent);
+}
+.form-group textarea { resize: vertical; min-height: 80px; }
+
+/* ── BUTTONS ── */
+.btn {
+  padding: 10px 20px; border-radius: var(--radius-sm); border: 1.5px solid var(--sand);
+  font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: all 0.2s; background: var(--warm-white); color: var(--dark);
+}
+.btn:hover { background: var(--cream); }
+.btn-primary {
+  background: var(--accent); border-color: var(--accent); color: white;
+}
+.btn-primary:hover { background: #A56D30; border-color: #A56D30; }
+.btn-green { background: var(--green); border-color: var(--green); color: white; }
+.btn-green:hover { background: #3D6B4A; }
+.btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
+.btn-danger { border-color: var(--red); color: var(--red); background: var(--warm-white); }
+.btn-danger:hover { background: var(--red-light); }
+.btn-row { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+
+/* ── MACROS BAR ── */
+.macro-row {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px;
+}
+.macro-tile {
+  background: var(--cream); border: 1px solid var(--sand);
+  border-radius: var(--radius-sm); padding: 14px; text-align: center;
+}
+.macro-tile .val { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--dark); }
+.macro-tile .lbl { font-size: 11px; color: var(--taupe); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+.macro-tile .sub { font-size: 11px; color: var(--brown); margin-top: 4px; }
+.macro-tile.over .val { color: var(--red); }
+.macro-tile.good .val { color: var(--green); }
+
+/* ── PROGRESS BAR ── */
+.prog-bar { height: 6px; background: var(--sand); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+.prog-fill { height: 100%; border-radius: 99px; transition: width 0.4s; }
+.fill-protein { background: var(--accent); }
+.fill-kcal { background: var(--blue); }
+.fill-fat { background: #C17E9F; }
+.fill-carbs { background: var(--green); }
+
+/* ── WEEK GRID ── */
+.week-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 20px;
+}
+.day-pill {
+  padding: 8px 4px; border-radius: var(--radius-sm); border: 1.5px solid var(--sand);
+  text-align: center; cursor: pointer; transition: all 0.2s;
+  background: var(--warm-white);
+}
+.day-pill:hover { border-color: var(--accent); }
+.day-pill.active { background: var(--accent); border-color: var(--accent); color: white; }
+.day-pill.has-plan { border-color: var(--brown); }
+.day-pill .day-name { font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--taupe); }
+.day-pill.active .day-name { color: rgba(255,255,255,0.8); }
+.day-pill .day-num { font-family: 'DM Serif Display', serif; font-size: 18px; }
+.day-pill .day-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); margin: 3px auto 0; }
+
+/* ── MEAL CARD ── */
+.meal-card {
+  background: var(--warm-white); border: 1px solid var(--sand);
+  border-radius: var(--radius-sm); margin-bottom: 12px; overflow: hidden;
+}
+.meal-header {
+  display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+  cursor: pointer; user-select: none;
+}
+.meal-header:hover { background: var(--cream); }
+.meal-num {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--accent-light); color: var(--accent);
+  font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.meal-num.done { background: var(--green-light); color: var(--green); }
+.meal-title { flex: 1; font-weight: 500; font-size: 14px; }
+.meal-macros { font-size: 12px; color: var(--taupe); }
+.meal-chevron { font-size: 11px; color: var(--taupe); transition: transform 0.2s; }
+.meal-card.open .meal-chevron { transform: rotate(90deg); }
+.meal-body { display: none; padding: 0 16px 16px; border-top: 1px solid var(--sand); }
+.meal-card.open .meal-body { display: block; }
+
+.recipe-name {
+  font-family: 'DM Serif Display', serif;
+  font-size: 17px; margin: 14px 0 6px;
+}
+.recipe-desc { font-size: 13px; color: var(--taupe); margin-bottom: 12px; line-height: 1.6; }
+.recipe-ingredients { margin-bottom: 14px; }
+.recipe-ingredients h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--brown); margin-bottom: 8px; }
+.ingredient-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.ingredient-tag {
+  background: var(--cream); border: 1px solid var(--sand);
+  border-radius: 20px; padding: 3px 10px; font-size: 12px; color: var(--brown);
+}
+.macro-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.macro-chip {
+  padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 500;
+}
+.chip-protein { background: var(--accent-light); color: var(--accent); }
+.chip-kcal { background: var(--blue-light); color: var(--blue); }
+.chip-fat { background: #F0D8E8; color: #9F5C7E; }
+.chip-carbs { background: var(--green-light); color: var(--green); }
+
+/* ── EATEN TOGGLE ── */
+.eaten-row {
+  display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--sand);
+}
+.eaten-label { font-size: 13px; color: var(--taupe); flex: 1; }
+.eaten-toggle {
+  display: flex; gap: 6px;
+}
+.eaten-btn {
+  padding: 5px 12px; border-radius: 20px; border: 1.5px solid var(--sand);
+  font-size: 12px; cursor: pointer; background: var(--warm-white); color: var(--taupe);
+  font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+}
+.eaten-btn.yes { background: var(--green-light); border-color: var(--green); color: var(--green); }
+.eaten-btn.no { background: var(--red-light); border-color: var(--red); color: var(--red); }
+.eaten-btn.partial { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+
+/* ── SETTINGS ── */
+.settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.pref-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--cream); border: 1px solid var(--sand);
+  border-radius: 20px; padding: 4px 12px; font-size: 13px; margin: 4px;
+}
+.pref-tag button {
+  border: none; background: none; color: var(--taupe); cursor: pointer;
+  font-size: 14px; line-height: 1; padding: 0;
+}
+.pref-tag button:hover { color: var(--red); }
+
+/* ── LOADING ── */
+.loading-overlay {
+  position: fixed; inset: 0; background: rgba(250,247,242,0.9);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  z-index: 100; gap: 16px;
+}
+.loading-overlay.hidden { display: none; }
+.spinner {
+  width: 40px; height: 40px; border: 3px solid var(--sand);
+  border-top-color: var(--accent); border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { font-size: 14px; color: var(--brown); text-align: center; max-width: 280px; line-height: 1.6; }
+
+/* ── ONBOARDING ── */
+.onboarding {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.onboarding-card {
+  background: var(--warm-white); border: 1px solid var(--sand);
+  border-radius: 24px; padding: 40px; max-width: 540px; width: 100%;
+  box-shadow: var(--shadow-lg);
+}
+.onboarding-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 32px; margin-bottom: 8px; color: var(--dark);
+}
+.onboarding-title em { color: var(--accent); font-style: italic; }
+.onboarding-subtitle { font-size: 14px; color: var(--taupe); margin-bottom: 32px; line-height: 1.6; }
+
+/* ── SHOPPING LIST ── */
+.shopping-section { margin-bottom: 16px; }
+.shopping-section h3 {
+  font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;
+  color: var(--brown); margin-bottom: 10px; font-weight: 600;
+}
+.shopping-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px; border-radius: var(--radius-sm);
+  background: var(--cream); margin-bottom: 6px; font-size: 14px;
+}
+.shopping-item input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; }
+.shopping-item.checked { opacity: 0.5; text-decoration: line-through; }
+
+/* ── GENERATE WEEK ── */
+.week-setup-card {
+  background: linear-gradient(135deg, var(--accent-light) 0%, var(--cream) 100%);
+  border: 1px solid var(--sand); border-radius: var(--radius);
+  padding: 24px; margin-bottom: 20px;
+}
+.week-setup-card h2 {
+  font-family: 'DM Serif Display', serif; font-size: 20px; margin-bottom: 8px;
+}
+.week-setup-card p { font-size: 13px; color: var(--brown); margin-bottom: 18px; }
+.meals-per-day-row { display: flex; gap: 8px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+.meals-btn {
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 2px solid var(--sand); background: var(--warm-white);
+  font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+  font-family: 'DM Serif Display', serif;
+}
+.meals-btn.active { background: var(--accent); border-color: var(--accent); color: white; }
+
+/* ── ALERT / EMPTY ── */
+.empty-state { text-align: center; padding: 40px 20px; color: var(--taupe); font-size: 14px; }
+.empty-state .icon { font-size: 36px; margin-bottom: 12px; }
+.alert {
+  padding: 12px 16px; border-radius: var(--radius-sm); font-size: 13px; margin-bottom: 16px;
+}
+.alert-info { background: var(--blue-light); color: var(--blue); }
+.alert-warn { background: var(--accent-light); color: var(--brown); }
+
+/* ── DIVIDER ── */
+.divider { border: none; border-top: 1px solid var(--sand); margin: 20px 0; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 600px) {
+  .form-grid, .form-grid-3, .settings-grid, .macro-row { grid-template-columns: 1fr; }
+  .week-grid { grid-template-columns: repeat(4, 1fr); }
+  .app-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="loading-overlay hidden" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loadingText">Generuję jadłospis…</div>
+</div>
+
+<!-- ONBOARDING -->
+<div class="onboarding" id="onboardingScreen">
+  <div class="onboarding-card">
+    <div class="onboarding-title">Twój <em>jadłospis</em></div>
+    <div class="onboarding-subtitle">Kilka pytań na start — obliczę Twoje dzienne zapotrzebowanie i dopasuję przepisy do Twoich potrzeb.</div>
+
+    <div class="form-grid" style="margin-bottom:14px">
+      <div class="form-group">
+        <label>Wiek</label>
+        <input type="number" id="ob_age" placeholder="np. 35" min="16" max="99">
+      </div>
+      <div class="form-group">
+        <label>Płeć</label>
+        <select id="ob_gender">
+          <option value="female">Kobieta</option>
+          <option value="male">Mężczyzna</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Waga (kg)</label>
+        <input type="number" id="ob_weight" placeholder="np. 72" min="30" max="300">
+      </div>
+      <div class="form-group">
+        <label>Wzrost (cm)</label>
+        <input type="number" id="ob_height" placeholder="np. 165" min="120" max="220">
+      </div>
+    </div>
+
+    <div class="form-group" style="margin-bottom:14px">
+      <label>Aktywność fizyczna</label>
+      <select id="ob_activity">
+        <option value="sedentary">Siedząca (brak sportu)</option>
+        <option value="light">Lekka (1–2× sport w tygodniu)</option>
+        <option value="moderate" selected>Umiarkowana (3–4× sport)</option>
+        <option value="active">Aktywna (5–6× sport)</option>
+        <option value="very_active">Bardzo aktywna (codziennie intensywnie)</option>
+      </select>
+    </div>
+
+    <div class="form-group" style="margin-bottom:14px">
+      <label>Cel</label>
+      <select id="ob_goal">
+        <option value="lose">Redukcja (schudnięcie)</option>
+        <option value="maintain">Utrzymanie wagi</option>
+        <option value="gain">Budowanie masy</option>
+      </select>
+    </div>
+
+    <div class="form-group" style="margin-bottom:20px">
+      <label>Czego nie jesz? (opcjonalnie)</label>
+      <input type="text" id="ob_exclude" placeholder="np. wątróbka, owoce morza — wpisz i naciśnij Enter">
+      <div id="ob_exclude_tags" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px"></div>
+    </div>
+
+    <button class="btn btn-primary" style="width:100%;padding:14px" onclick="finishOnboarding()">
+      Oblicz moje zapotrzebowanie →
+    </button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app" id="mainApp" style="display:none">
+  <div class="app-header">
+    <div class="app-title">Twój <span>jadłospis</span></div>
+    <div class="header-meta">
+      <strong id="headerGoal">—</strong>
+      <span id="headerDate"></span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('plan')">📅 Plan tygodnia</button>
+    <button class="tab" onclick="switchTab('today')">🍽️ Dzisiejszy dzień</button>
+    <button class="tab" onclick="switchTab('shopping')">🛒 Zakupy</button>
+    <button class="tab" onclick="switchTab('settings')">⚙️ Ustawienia</button>
+  </div>
+
+  <!-- TAB: PLAN -->
+  <div class="tab-view active" id="tab-plan">
+    <div class="week-setup-card">
+      <h2>Zaplanuj tydzień</h2>
+      <p>Ile posiłków dziennie chcesz mieć w tym tygodniu?</p>
+      <div class="meals-per-day-row">
+        <span style="font-size:13px;color:var(--brown);margin-right:4px">Posiłków dziennie:</span>
+        <button class="meals-btn" id="mb2" onclick="setMealsPerDay(2)">2</button>
+        <button class="meals-btn active" id="mb3" onclick="setMealsPerDay(3)">3</button>
+        <button class="meals-btn" id="mb4" onclick="setMealsPerDay(4)">4</button>
+        <button class="meals-btn" id="mb5" onclick="setMealsPerDay(5)">5</button>
+      </div>
+      <button class="btn btn-primary" onclick="generateWeek()">✨ Generuj jadłospis na tydzień</button>
+      <span style="font-size:12px;color:var(--taupe);margin-left:12px">Istniejący plan zostanie zastąpiony</span>
+    </div>
+
+    <div class="week-grid" id="weekGrid"></div>
+
+    <div id="dayDetail"></div>
+  </div>
+
+  <!-- TAB: TODAY -->
+  <div class="tab-view" id="tab-today" style="display:none">
+    <div class="macro-row" id="todayMacros"></div>
+    <div id="todayMeals"></div>
+  </div>
+
+  <!-- TAB: SHOPPING -->
+  <div class="tab-view" id="tab-shopping" style="display:none">
+    <div class="card">
+      <div class="card-title">Lista zakupów</div>
+      <div class="card-subtitle">Na podstawie zaplanowanych posiłków. Odznaczaj kupione produkty.</div>
+      <div id="shoppingList"></div>
+      <button class="btn btn-sm" onclick="clearChecked()" style="margin-top:12px">Wyczyść odznaczone</button>
+    </div>
+  </div>
+
+  <!-- TAB: SETTINGS -->
+  <div class="tab-view" id="tab-settings" style="display:none">
+    <div class="settings-grid">
+      <div class="card">
+        <div class="card-title">Twoje cele</div>
+        <div class="form-group" style="margin-bottom:12px">
+          <label>Kalorie (kcal/dzień)</label>
+          <input type="number" id="set_kcal" min="800" max="5000">
+        </div>
+        <div class="form-group" style="margin-bottom:12px">
+          <label>Białko (g/dzień)</label>
+          <input type="number" id="set_protein" min="30" max="300">
+        </div>
+        <div class="form-group" style="margin-bottom:12px">
+          <label>Tłuszcze (g/dzień)</label>
+          <input type="number" id="set_fat" min="20" max="200">
+        </div>
+        <div class="form-group" style="margin-bottom:16px">
+          <label>Węglowodany (g/dzień)</label>
+          <input type="number" id="set_carbs" min="20" max="500">
+        </div>
+        <button class="btn btn-primary" onclick="saveGoals()">Zapisz cele</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Preferencje</div>
+        <div class="form-group" style="margin-bottom:12px">
+          <label>Wykluczone produkty</label>
+          <div id="excludeTags" style="margin-bottom:8px;display:flex;flex-wrap:wrap;gap:4px"></div>
+          <input type="text" id="newExclude" placeholder="wpisz i naciśnij Enter" onkeydown="if(event.key==='Enter')addExclude()">
+        </div>
+        <div class="form-group" style="margin-bottom:16px">
+          <label>Dane osobowe</label>
+          <div style="font-size:13px;color:var(--taupe)" id="personalDataSummary"></div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="resetApp()">Resetuj aplikację</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+let state = {
+  profile: null,   // { age, gender, weight, height, activity, goal, exclude[] }
+  goals: null,     // { kcal, protein, fat, carbs }
+  week: [],        // array of 7 day objects: { date, meals: [] }
+  mealsPerDay: 3,
+  shopping: {},    // { item: checked }
+  selectedDay: 0,
+};
+
+const DAYS_PL = ['Niedz','Pon','Wt','Śr','Czw','Pt','Sob'];
+const DAYS_FULL = ['Niedziela','Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota'];
+
+// ═══════════════════════════════════════════════
+// STORAGE
+// ═══════════════════════════════════════════════
+function save() { localStorage.setItem('jadlospis_v1', JSON.stringify(state)); }
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem('jadlospis_v1'));
+    if (s) state = s;
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+load();
+if (state.profile && state.goals) {
+  showApp();
+} else {
+  initOnboarding();
+}
+
+function initOnboarding() {
+  document.getElementById('onboardingScreen').style.display = 'flex';
+  document.getElementById('mainApp').style.display = 'none';
+  setupOnboardingExclude();
+}
+
+function showApp() {
+  document.getElementById('onboardingScreen').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'block';
+  updateHeaderMeta();
+  renderWeekGrid();
+  renderDayDetail(state.selectedDay || 0);
+  renderToday();
+  renderShopping();
+  renderSettings();
+  setActiveMealBtn(state.mealsPerDay || 3);
+}
+
+// ═══════════════════════════════════════════════
+// ONBOARDING
+// ═══════════════════════════════════════════════
+let obExclude = [];
+
+function setupOnboardingExclude() {
+  const inp = document.getElementById('ob_exclude');
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const v = inp.value.trim();
+      if (v && !obExclude.includes(v)) { obExclude.push(v); renderObTags(); }
+      inp.value = '';
+    }
+  });
+}
+
+function renderObTags() {
+  document.getElementById('ob_exclude_tags').innerHTML =
+    obExclude.map((t,i) => `<span class="pref-tag">${esc(t)}<button onclick="removeObTag(${i})">×</button></span>`).join('');
+}
+function removeObTag(i) { obExclude.splice(i,1); renderObTags(); }
+
+async function finishOnboarding() {
+  const age = +document.getElementById('ob_age').value;
+  const gender = document.getElementById('ob_gender').value;
+  const weight = +document.getElementById('ob_weight').value;
+  const height = +document.getElementById('ob_height').value;
+  const activity = document.getElementById('ob_activity').value;
+  const goal = document.getElementById('ob_goal').value;
+
+  if (!age || !weight || !height) { alert('Wypełnij wszystkie pola!'); return; }
+
+  state.profile = { age, gender, weight, height, activity, goal, exclude: [...obExclude] };
+
+  showLoading('Obliczam Twoje dzienne zapotrzebowanie…');
+  const goals = await calculateGoalsWithClaude(state.profile);
+  hideLoading();
+
+  if (!goals) { alert('Błąd połączenia z API. Spróbuj ponownie.'); return; }
+
+  state.goals = goals;
+  state.mealsPerDay = 3;
+  state.week = buildWeekDates();
+  save();
+  showApp();
+}
+
+function buildWeekDates() {
+  const today = new Date();
+  const monday = new Date(today);
+  const day = today.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  monday.setDate(today.getDate() + diff);
+  return Array.from({length: 7}, (_, i) => {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    return { date: d.toISOString().slice(0,10), meals: [] };
+  });
+}
+
+// ═══════════════════════════════════════════════
+// GOALS CALCULATION VIA CLAUDE
+// ═══════════════════════════════════════════════
+async function calculateGoalsWithClaude(profile) {
+  const prompt = `Oblicz dzienne zapotrzebowanie kaloryczne i makroskładniki dla tej osoby:
+- Płeć: ${profile.gender === 'female' ? 'kobieta' : 'mężczyzna'}
+- Wiek: ${profile.age} lat
+- Waga: ${profile.weight} kg
+- Wzrost: ${profile.height} cm
+- Aktywność: ${profile.activity}
+- Cel: ${profile.goal}
+
+Użyj wzoru Mifflin-St Jeor. Zastosuj odpowiedni mnożnik aktywności (sedentary=1.2, light=1.375, moderate=1.55, active=1.725, very_active=1.9). Dla redukcji odejmij 15-20% kalorii. Białko: min 1.6g/kg wagi. Tłuszcze: ok. 25-30% kalorii. Węglowodany: reszta.
+
+Odpowiedz TYLKO JSON bez żadnego dodatkowego tekstu: {"kcal": NUMBER, "protein": NUMBER, "fat": NUMBER, "carbs": NUMBER}`;
+
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 200,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const d = await r.json();
+    const text = d.content?.find(b => b.type === 'text')?.text || '';
+    return JSON.parse(text.replace(/```json|```/g,'').trim());
+  } catch(e) { return null; }
+}
+
+// ═══════════════════════════════════════════════
+// WEEK GENERATION
+// ═══════════════════════════════════════════════
+async function generateWeek() {
+  if (!state.goals) return;
+  showLoading('Generuję jadłospis na 7 dni…\nTo może potrwać chwilę ☕');
+
+  const excludeStr = state.profile?.exclude?.length
+    ? 'Wyklucz absolutnie: ' + state.profile.exclude.join(', ') + '.'
+    : '';
+
+  const prompt = `Stwórz jadłospis na 7 dni (poniedziałek–niedziela), ${state.mealsPerDay} posiłki dziennie.
+
+Cele dzienne:
+- Kalorie: ~${state.goals.kcal} kcal
+- Białko: ~${state.goals.protein}g
+- Tłuszcze: ~${state.goals.fat}g
+- Węglowodany: ~${state.goals.carbs}g
+
+${excludeStr}
+
+Każdy posiłek ma mieć dużo białka. Posiłki powinny być smaczne, różnorodne, realistyczne do przygotowania w domu. Używaj polskich nazw produktów.
+
+Odpowiedz TYLKO JSON, bez żadnego dodatkowego tekstu, w formacie:
+{
+  "days": [
+    {
+      "meals": [
+        {
+          "name": "Śniadanie",
+          "recipe": "Jajecznica z łososiem",
+          "description": "Krótki opis sposobu przyrządzenia",
+          "ingredients": ["3 jajka", "80g łosoś wędzony", "łyżka masła", "szczypiorek"],
+          "kcal": 420,
+          "protein": 35,
+          "fat": 28,
+          "carbs": 5
+        }
+      ]
+    }
+  ]
+}`;
+
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 8000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const d = await r.json();
+    const text = d.content?.find(b => b.type === 'text')?.text || '';
+    const parsed = JSON.parse(text.replace(/```json|```/g,'').trim());
+
+    // Merge into week
+    const weekBase = buildWeekDates();
+    state.week = weekBase.map((day, i) => ({
+      ...day,
+      meals: (parsed.days[i]?.meals || []).map((m, mi) => ({
+        ...m,
+        id: `m${i}_${mi}`,
+        eaten: null, // null=nie zaznaczone, true=zjedzone, false=nie zjedzone, 'partial'=częściowo
+      }))
+    }));
+    state.shopping = {};
+    buildShoppingList();
+    save();
+    renderWeekGrid();
+    renderDayDetail(state.selectedDay);
+    renderShopping();
+  } catch(e) {
+    alert('Błąd generowania jadłospisu. Sprawdź połączenie i spróbuj ponownie.\n\n' + e.message);
+  }
+  hideLoading();
+}
+
+async function regenerateMeal(dayIdx, mealIdx) {
+  const day = state.week[dayIdx];
+  const meal = day.meals[mealIdx];
+  showLoading(`Szukam zamiennika dla: ${meal.name}…`);
+
+  const excludeStr = state.profile?.exclude?.length
+    ? 'Wyklucz absolutnie: ' + state.profile.exclude.join(', ') + '.'
+    : '';
+
+  const prompt = `Zaproponuj jeden inny przepis zamiast "${meal.recipe}" na ${meal.name}.
+Cele tego posiłku: ~${meal.kcal} kcal, ~${meal.protein}g białka.
+${excludeStr}
+Używaj polskich nazw produktów. Posiłek ma być bogaty w białko.
+
+Odpowiedz TYLKO JSON:
+{"recipe": "Nazwa przepisu", "description": "Krótki opis", "ingredients": ["składnik 1", "składnik 2"], "kcal": 420, "protein": 35, "fat": 20, "carbs": 15}`;
+
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 600,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const d = await r.json();
+    const text = d.content?.find(b => b.type === 'text')?.text || '';
+    const parsed = JSON.parse(text.replace(/```json|```/g,'').trim());
+
+    state.week[dayIdx].meals[mealIdx] = {
+      ...meal,
+      ...parsed,
+    };
+    buildShoppingList();
+    save();
+    renderDayDetail(dayIdx);
+    renderToday();
+    renderShopping();
+  } catch(e) {
+    alert('Błąd. Spróbuj ponownie.');
+  }
+  hideLoading();
+}
+
+// ═══════════════════════════════════════════════
+// SHOPPING LIST
+// ═══════════════════════════════════════════════
+function buildShoppingList() {
+  const raw = {};
+  state.week.forEach(day => {
+    day.meals.forEach(m => {
+      (m.ingredients || []).forEach(ing => {
+        const key = ing.toLowerCase().trim();
+        raw[key] = raw[key] || { label: ing, checked: state.shopping[key]?.checked || false };
+      });
+    });
+  });
+  state.shopping = raw;
+}
+
+function renderShopping() {
+  const el = document.getElementById('shoppingList');
+  const items = Object.entries(state.shopping);
+  if (!items.length) {
+    el.innerHTML = '<div class="empty-state"><div class="icon">🛒</div>Wygeneruj jadłospis, żeby zobaczyć listę zakupów</div>';
+    return;
+  }
+  const unchecked = items.filter(([,v])=>!v.checked);
+  const checked = items.filter(([,v])=>v.checked);
+
+  let html = '';
+  if (unchecked.length) {
+    html += `<div class="shopping-section"><h3>Do kupienia (${unchecked.length})</h3>`;
+    html += unchecked.map(([k,v]) => `
+      <div class="shopping-item" id="si-${btoa(k).replace(/=/g,'')}">
+        <input type="checkbox" onchange="toggleShoppingItem('${k.replace(/'/g,"\\'")}',this.checked)">
+        <span>${esc(v.label)}</span>
+      </div>`).join('');
+    html += '</div>';
+  }
+  if (checked.length) {
+    html += `<div class="shopping-section"><h3>Kupione (${checked.length})</h3>`;
+    html += checked.map(([k,v]) => `
+      <div class="shopping-item checked">
+        <input type="checkbox" checked onchange="toggleShoppingItem('${k.replace(/'/g,"\\'")}',this.checked)">
+        <span>${esc(v.label)}</span>
+      </div>`).join('');
+    html += '</div>';
+  }
+  el.innerHTML = html;
+}
+
+function toggleShoppingItem(key, checked) {
+  if (state.shopping[key]) state.shopping[key].checked = checked;
+  save();
+  renderShopping();
+}
+
+function clearChecked() {
+  Object.keys(state.shopping).forEach(k => {
+    if (state.shopping[k].checked) delete state.shopping[k];
+  });
+  save();
+  renderShopping();
+}
+
+// ═══════════════════════════════════════════════
+// WEEK GRID
+// ═══════════════════════════════════════════════
+function renderWeekGrid() {
+  const el = document.getElementById('weekGrid');
+  if (!state.week.length) { el.innerHTML = ''; return; }
+  const todayStr = new Date().toISOString().slice(0,10);
+  el.innerHTML = state.week.map((day, i) => {
+    const d = new Date(day.date + 'T12:00:00');
+    const isToday = day.date === todayStr;
+    const isSelected = i === state.selectedDay;
+    const hasMeals = day.meals.length > 0;
+    return `<div class="day-pill ${isSelected?'active':''} ${hasMeals&&!isSelected?'has-plan':''}" onclick="selectDay(${i})">
+      <div class="day-name">${DAYS_PL[d.getDay()]}</div>
+      <div class="day-num">${d.getDate()}</div>
+      ${isToday ? '<div class="day-dot"></div>' : '<div style="height:8px"></div>'}
+    </div>`;
+  }).join('');
+}
+
+function selectDay(i) {
+  state.selectedDay = i;
+  renderWeekGrid();
+  renderDayDetail(i);
+}
+
+// ═══════════════════════════════════════════════
+// DAY DETAIL
+// ═══════════════════════════════════════════════
+function renderDayDetail(i) {
+  const el = document.getElementById('dayDetail');
+  const day = state.week[i];
+  if (!day || !day.meals.length) {
+    el.innerHTML = `<div class="empty-state"><div class="icon">🍽️</div>Brak zaplanowanych posiłków na ten dzień.<br>Wygeneruj jadłospis powyżej.</div>`;
+    return;
+  }
+
+  const d = new Date(day.date + 'T12:00:00');
+  const totals = dayTotals(day);
+
+  el.innerHTML = `
+    <div class="card" style="margin-bottom:0">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <div class="card-title" style="margin-bottom:0">${DAYS_FULL[d.getDay()]}, ${d.toLocaleDateString('pl-PL')}</div>
+      </div>
+      <div class="macro-row">
+        ${macroTile('Kalorie','kcal', totals.kcal, state.goals?.kcal, 'fill-kcal')}
+        ${macroTile('Białko','g', totals.protein, state.goals?.protein, 'fill-protein')}
+        ${macroTile('Tłuszcze','g', totals.fat, state.goals?.fat, 'fill-fat')}
+        ${macroTile('Węglowodany','g', totals.carbs, state.goals?.carbs, 'fill-carbs')}
+      </div>
+      ${day.meals.map((meal,mi) => renderMealCard(meal, i, mi)).join('')}
+    </div>`;
+}
+
+function macroTile(name, unit, val, goal, fillClass) {
+  const pct = goal ? Math.min(100, Math.round(val/goal*100)) : 0;
+  const cls = val > (goal||Infinity)*1.1 ? 'over' : (pct >= 90 ? 'good' : '');
+  return `<div class="macro-tile ${cls}">
+    <div class="val">${Math.round(val)}<span style="font-size:13px;font-family:'DM Sans'">${unit}</span></div>
+    <div class="lbl">${name}</div>
+    ${goal ? `<div class="sub">cel: ${goal}${unit}</div>
+    <div class="prog-bar"><div class="prog-fill ${fillClass}" style="width:${pct}%"></div></div>` : ''}
+  </div>`;
+}
+
+function renderMealCard(meal, dayIdx, mealIdx) {
+  const eatenClass = meal.eaten === true ? 'done' : '';
+  const isOpen = meal._open ? 'open' : '';
+  return `<div class="meal-card ${isOpen}" id="mc-${meal.id}">
+    <div class="meal-header" onclick="toggleMealCard('${meal.id}',${dayIdx},${mealIdx})">
+      <div class="meal-num ${eatenClass}">${meal.eaten === true ? '✓' : mealIdx+1}</div>
+      <div class="meal-title">${esc(meal.name)} — <em style="font-family:'DM Serif Display';font-style:italic">${esc(meal.recipe)}</em></div>
+      <div class="meal-macros">${meal.protein}g białka · ${meal.kcal} kcal</div>
+      <span class="meal-chevron">▶</span>
+    </div>
+    <div class="meal-body">
+      <div class="recipe-name">${esc(meal.recipe)}</div>
+      <div class="recipe-desc">${esc(meal.description || '')}</div>
+      <div class="recipe-ingredients">
+        <h4>Składniki</h4>
+        <div class="ingredient-list">
+          ${(meal.ingredients||[]).map(i=>`<span class="ingredient-tag">${esc(i)}</span>`).join('')}
+        </div>
+      </div>
+      <div class="macro-chips">
+        <span class="macro-chip chip-protein">🥩 ${meal.protein}g białka</span>
+        <span class="macro-chip chip-kcal">🔥 ${meal.kcal} kcal</span>
+        <span class="macro-chip chip-fat">🧈 ${meal.fat}g tłuszczu</span>
+        <span class="macro-chip chip-carbs">🌾 ${meal.carbs}g węglowodanów</span>
+      </div>
+      <div class="eaten-row">
+        <span class="eaten-label">Czy zjadłaś ten posiłek?</span>
+        <div class="eaten-toggle">
+          <button class="eaten-btn ${meal.eaten===true?'yes':''}" onclick="setEaten(${dayIdx},${mealIdx},true)">✓ Tak</button>
+          <button class="eaten-btn ${meal.eaten==='partial'?'partial':''}" onclick="setEaten(${dayIdx},${mealIdx},'partial')">½ Częściowo</button>
+          <button class="eaten-btn ${meal.eaten===false?'no':''}" onclick="setEaten(${dayIdx},${mealIdx},false)">✗ Nie</button>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-sm" onclick="regenerateMeal(${dayIdx},${mealIdx})">🔄 Zamień przepis</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function toggleMealCard(mealId, dayIdx, mealIdx) {
+  state.week[dayIdx].meals[mealIdx]._open = !state.week[dayIdx].meals[mealIdx]._open;
+  save();
+  renderDayDetail(dayIdx);
+}
+
+function setEaten(dayIdx, mealIdx, val) {
+  state.week[dayIdx].meals[mealIdx].eaten = val;
+  save();
+  renderDayDetail(dayIdx);
+  renderToday();
+}
+
+function dayTotals(day) {
+  return day.meals.reduce((acc, m) => ({
+    kcal: acc.kcal + (m.kcal||0),
+    protein: acc.protein + (m.protein||0),
+    fat: acc.fat + (m.fat||0),
+    carbs: acc.carbs + (m.carbs||0),
+  }), { kcal:0, protein:0, fat:0, carbs:0 });
+}
+
+// ═══════════════════════════════════════════════
+// TODAY VIEW
+// ═══════════════════════════════════════════════
+function renderToday() {
+  const todayStr = new Date().toISOString().slice(0,10);
+  const todayIdx = state.week.findIndex(d => d.date === todayStr);
+  const day = todayIdx >= 0 ? state.week[todayIdx] : null;
+
+  const macroEl = document.getElementById('todayMacros');
+  const mealsEl = document.getElementById('todayMeals');
+
+  if (!day || !day.meals.length) {
+    macroEl.innerHTML = '';
+    mealsEl.innerHTML = `<div class="empty-state"><div class="icon">📅</div>Brak planu na dzisiaj.<br>Przejdź do zakładki "Plan tygodnia" i wygeneruj jadłospis.</div>`;
+    return;
+  }
+
+  // Only eaten meals count
+  const eaten = day.meals.filter(m => m.eaten === true || m.eaten === 'partial');
+  const eatFraction = m => m.eaten === 'partial' ? 0.5 : 1;
+  const eatenTotals = eaten.reduce((acc, m) => ({
+    kcal: acc.kcal + (m.kcal||0)*eatFraction(m),
+    protein: acc.protein + (m.protein||0)*eatFraction(m),
+    fat: acc.fat + (m.fat||0)*eatFraction(m),
+    carbs: acc.carbs + (m.carbs||0)*eatFraction(m),
+  }), { kcal:0, protein:0, fat:0, carbs:0 });
+
+  macroEl.innerHTML = `
+    ${macroTile('Kalorie','kcal', eatenTotals.kcal, state.goals?.kcal, 'fill-kcal')}
+    ${macroTile('Białko','g', eatenTotals.protein, state.goals?.protein, 'fill-protein')}
+    ${macroTile('Tłuszcze','g', eatenTotals.fat, state.goals?.fat, 'fill-fat')}
+    ${macroTile('Węglowodany','g', eatenTotals.carbs, state.goals?.carbs, 'fill-carbs')}
+  `;
+
+  mealsEl.innerHTML = `
+    <div class="alert alert-info" style="margin-bottom:16px">
+      Dzisiaj zaplanowane: ${day.meals.length} posiłki · Zjedzone: ${eaten.length}
+    </div>
+    ${day.meals.map((meal,mi) => renderMealCard(meal, todayIdx, mi)).join('')}
+  `;
+}
+
+// ═══════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════
+function renderSettings() {
+  if (state.goals) {
+    document.getElementById('set_kcal').value = state.goals.kcal;
+    document.getElementById('set_protein').value = state.goals.protein;
+    document.getElementById('set_fat').value = state.goals.fat;
+    document.getElementById('set_carbs').value = state.goals.carbs;
+  }
+  renderExcludeTags();
+  const p = state.profile;
+  if (p) {
+    document.getElementById('personalDataSummary').innerHTML =
+      `${p.gender === 'female' ? 'Kobieta' : 'Mężczyzna'}, ${p.age} lat, ${p.weight} kg, ${p.height} cm`;
+  }
+}
+
+function saveGoals() {
+  state.goals = {
+    kcal: +document.getElementById('set_kcal').value,
+    protein: +document.getElementById('set_protein').value,
+    fat: +document.getElementById('set_fat').value,
+    carbs: +document.getElementById('set_carbs').value,
+  };
+  save();
+  updateHeaderMeta();
+  alert('Cele zapisane!');
+}
+
+function renderExcludeTags() {
+  const tags = state.profile?.exclude || [];
+  document.getElementById('excludeTags').innerHTML =
+    tags.map((t,i) => `<span class="pref-tag">${esc(t)}<button onclick="removeExclude(${i})">×</button></span>`).join('');
+}
+
+function addExclude() {
+  const v = document.getElementById('newExclude').value.trim();
+  if (!v) return;
+  if (!state.profile.exclude) state.profile.exclude = [];
+  if (!state.profile.exclude.includes(v)) state.profile.exclude.push(v);
+  document.getElementById('newExclude').value = '';
+  save();
+  renderExcludeTags();
+}
+
+document.getElementById('newExclude')?.addEventListener('keydown', e => {
+  if (e.key === 'Enter') addExclude();
+});
+
+function removeExclude(i) {
+  state.profile.exclude.splice(i, 1);
+  save();
+  renderExcludeTags();
+}
+
+function resetApp() {
+  if (!confirm('Na pewno? Wszystkie dane zostaną usunięte.')) return;
+  localStorage.removeItem('jadlospis_v1');
+  location.reload();
+}
+
+// ═══════════════════════════════════════════════
+// MEALS PER DAY
+// ═══════════════════════════════════════════════
+function setMealsPerDay(n) {
+  state.mealsPerDay = n;
+  setActiveMealBtn(n);
+  save();
+}
+
+function setActiveMealBtn(n) {
+  [2,3,4,5].forEach(i => {
+    const btn = document.getElementById('mb'+i);
+    if (btn) btn.classList.toggle('active', i === n);
+  });
+}
+
+// ═══════════════════════════════════════════════
+// HEADER
+// ═══════════════════════════════════════════════
+function updateHeaderMeta() {
+  const g = state.goals;
+  if (g) document.getElementById('headerGoal').textContent = `${g.kcal} kcal · ${g.protein}g białka`;
+  const d = new Date();
+  document.getElementById('headerDate').textContent = d.toLocaleDateString('pl-PL', { weekday:'long', day:'numeric', month:'long' });
+}
+
+// ═══════════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════════
+function switchTab(t) {
+  document.querySelectorAll('.tab').forEach((el,i) => {
+    el.classList.toggle('active', ['plan','today','shopping','settings'][i] === t);
+  });
+  document.querySelectorAll('.tab-view').forEach(el => el.style.display = 'none');
+  document.getElementById('tab-'+t).style.display = 'block';
+  if (t === 'today') renderToday();
+  if (t === 'shopping') renderShopping();
+  if (t === 'settings') renderSettings();
+}
+
+// ═══════════════════════════════════════════════
+// LOADING
+// ═══════════════════════════════════════════════
+function showLoading(text) {
+  document.getElementById('loadingText').textContent = text;
+  document.getElementById('loadingOverlay').classList.remove('hidden');
+}
+function hideLoading() {
+  document.getElementById('loadingOverlay').classList.add('hidden');
+}
+
+// ═══════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════
+function esc(s) {
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
